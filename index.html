@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, user-scalable=no"
+    />
+    <title>奶茶申请 | 小奚专属版🥤</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: "微软雅黑", sans-serif;
+      }
+      body {
+        background: linear-gradient(120deg, #ffe0f0, #e0f5ff);
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 15px;
+        touch-action: manipulation; /* 解决手机端触摸延迟 */
+      }
+      .container {
+        background: #fff;
+        padding: 30px 20px;
+        border-radius: 20px;
+        box-shadow: 0 10px 30px rgba(255, 153, 204, 0.2);
+        text-align: center;
+        max-width: 500px;
+        width: 100%;
+        position: relative; /* 关键：作为按钮定位的父级 */
+        overflow: hidden; /* 防止按钮跑出容器 */
+      }
+      h1 {
+        color: #ff69b4;
+        margin-bottom: 15px;
+        font-size: 24px;
+        text-shadow: 2px 2px 5px rgba(255, 105, 180, 0.3);
+      }
+      h1 span {
+        font-size: 28px;
+        margin: 0 5px;
+      }
+      .reason {
+        margin: 20px 0;
+        padding: 20px 15px;
+        background: #fef7fb;
+        border-radius: 15px;
+        font-size: 15px;
+        color: #555;
+        line-height: 1.8;
+        border: 1px solid #ffe6f2;
+        text-align: left;
+      }
+      .reason p {
+        margin: 8px 0;
+      }
+      .reason span {
+        color: #ff69b4;
+        font-weight: bold;
+      }
+      .btn-group {
+        margin-top: 30px;
+        display: flex;
+        justify-content: center;
+        gap: 20px;
+        position: relative;
+        min-height: 60px; /* 保证按钮区域高度，手机端不挤 */
+      }
+      button {
+        padding: 12px 25px;
+        border: none;
+        border-radius: 50px;
+        font-size: 17px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        touch-action: manipulation; /* 手机端触摸优化 */
+        -webkit-tap-highlight-color: transparent; /* 去掉手机点击高亮 */
+      }
+      .agree {
+        background: #ff69b4;
+        color: #fff;
+        min-width: 110px;
+        z-index: 10; /* 保证同意按钮在最上层 */
+      }
+      .agree:hover,
+      .agree:active {
+        background: #ff4da6;
+        transform: scale(1.05);
+        box-shadow: 0 5px 15px rgba(255, 105, 180, 0.3);
+      }
+      .disagree {
+        background: #999;
+        color: #fff;
+        position: fixed; /* 改为 fixed，允许满屏移动 */
+        min-width: 110px;
+        z-index: 20; /* 保证不被同意按钮覆盖 */
+        touch-action: manipulation;
+      }
+      .success {
+        margin-top: 20px;
+        color: #ff69b4;
+        font-size: 18px;
+        font-weight: bold;
+        display: none;
+        animation: bounce 0.8s ease;
+        padding: 10px 0;
+      }
+      .success span {
+        font-size: 22px;
+        margin: 0 8px;
+      }
+      @keyframes bounce {
+        0% {
+          transform: scale(0.8);
+          opacity: 0;
+        }
+        50% {
+          transform: scale(1.1);
+        }
+        100% {
+          transform: scale(1);
+          opacity: 1;
+        }
+      }
+
+      /* 手机端适配 */
+      @media (max-width: 400px) {
+        .btn-group {
+          gap: 10px;
+        }
+        button {
+          padding: 10px 20px;
+          font-size: 16px;
+        }
+        .reason {
+          font-size: 14px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1><span>🥤</span>奶茶申请<span>🥰</span></h1>
+      <div class="reason">
+        <p>最最最亲爱的宝宝～💖</p>
+        <p>本打工人今日份快乐已欠费😩，急需一杯奶茶续命！</p>
+        <p>申请品类：<span>桂馥兰香大杯（微糖/热）🧋</span></p>
+        <p>申请金额：<span>20元（宝宝赞助版💰）</span></p>
+        <p>申请人：你的专属小馋猫🐱</p>
+        <p>承诺：喝到奶茶后双倍贴贴～抱抱+贴贴🫂</p>
+      </div>
+      <div class="btn-group">
+        <button class="agree">请我喝✨</button>
+        <button class="disagree">不请🙅‍♀️</button>
+      </div>
+      <div class="success">
+        <span>🎉</span>批准啦！奶茶续命成功～爱你哟～<span>💋</span>
+      </div>
+    </div>
+
+    <script>
+      const disagreeBtn = document.querySelector(".disagree");
+      const agreeBtn = document.querySelector(".agree");
+      const successMsg = document.querySelector(".success");
+
+      // 平滑移动样式
+      disagreeBtn.style.transition =
+        "left 0.6s cubic-bezier(.2,.9,.3,1), top 0.6s cubic-bezier(.2,.9,.3,1)";
+
+      // 生成不与同意按钮重叠的位置（尝试若干次）
+      function randomPositionAvoidAgree() {
+        const padding = 10;
+        const btnW = disagreeBtn.offsetWidth;
+        const btnH = disagreeBtn.offsetHeight;
+        const maxX = Math.max(0, window.innerWidth - btnW - padding);
+        const maxY = Math.max(0, window.innerHeight - btnH - padding);
+
+        const agreeRect = agreeBtn.getBoundingClientRect();
+
+        let attempts = 0;
+        while (attempts < 60) {
+          const x = Math.floor(Math.random() * (maxX - padding + 1)) + padding;
+          const y = Math.floor(Math.random() * (maxY - padding + 1)) + padding;
+
+          const rect = { left: x, top: y, right: x + btnW, bottom: y + btnH };
+
+          const overlap = !(
+            rect.right < agreeRect.left ||
+            rect.left > agreeRect.right ||
+            rect.bottom < agreeRect.top ||
+            rect.top > agreeRect.bottom
+          );
+
+          if (!overlap) return { x, y };
+          attempts++;
+        }
+
+        // 若多次尝试仍失败，则返回任意位置并保证在视口内
+        return {
+          x: Math.floor(Math.random() * (maxX - padding + 1)) + padding,
+          y: Math.floor(Math.random() * (maxY - padding + 1)) + padding,
+        };
+      }
+
+      // 周期性移动到新位置
+      let roamInterval = null;
+      function startRoam() {
+        if (roamInterval) return;
+        // 立刻移动一次
+        const p = randomPositionAvoidAgree();
+        disagreeBtn.style.left = p.x + "px";
+        disagreeBtn.style.top = p.y + "px";
+
+        roamInterval = setInterval(() => {
+          const p = randomPositionAvoidAgree();
+          disagreeBtn.style.left = p.x + "px";
+          disagreeBtn.style.top = p.y + "px";
+        }, 800);
+      }
+
+      function stopRoam() {
+        if (roamInterval) {
+          clearInterval(roamInterval);
+          roamInterval = null;
+        }
+      }
+
+      // 点击"请我喝"按钮显示成功提示
+      agreeBtn.addEventListener("click", function () {
+        successMsg.style.display = "block";
+        agreeBtn.disabled = true;
+        stopRoam();
+      });
+      agreeBtn.addEventListener("touchend", function (e) {
+        e.preventDefault();
+        this.click();
+      });
+
+      // 交互：当用户靠近或触摸“不请”按钮时，短暂加速移动
+      disagreeBtn.addEventListener("mouseenter", () => {
+        stopRoam();
+        const p = randomPositionAvoidAgree();
+        disagreeBtn.style.left = p.x + "px";
+        disagreeBtn.style.top = p.y + "px";
+        setTimeout(startRoam, 400);
+      });
+      disagreeBtn.addEventListener("touchstart", (e) => {
+        e.preventDefault();
+        stopRoam();
+        const p = randomPositionAvoidAgree();
+        disagreeBtn.style.left = p.x + "px";
+        disagreeBtn.style.top = p.y + "px";
+        setTimeout(startRoam, 400);
+      });
+
+      // 初始位置并启动漫游
+      window.addEventListener("load", () => {
+        // 初始放在屏幕中间偏右位置
+        const initX = Math.floor(window.innerWidth * 0.6);
+        const initY = Math.floor(window.innerHeight * 0.2);
+        disagreeBtn.style.left =
+          Math.min(
+            initX,
+            Math.max(10, window.innerWidth - disagreeBtn.offsetWidth - 10)
+          ) + "px";
+        disagreeBtn.style.top =
+          Math.min(
+            initY,
+            Math.max(10, window.innerHeight - disagreeBtn.offsetHeight - 10)
+          ) + "px";
+        startRoam();
+      });
+
+      // 窗口大小变化时调整位置
+      window.addEventListener("resize", () => {
+        // 立即修正位置，确保仍在视口内且不与同意按钮重叠
+        const p = randomPositionAvoidAgree();
+        disagreeBtn.style.left = p.x + "px";
+        disagreeBtn.style.top = p.y + "px";
+      });
+    </script>
+  </body>
+</html>
